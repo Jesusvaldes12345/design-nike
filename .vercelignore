@@ -1,0 +1,13 @@
+# Source and working files: kept in git, never deployed.
+# Everything else in this folder is served as-is (no build step).
+*.blend
+*.blend1
+af1_unlit.ply
+aj12.ply
+_review/
+*.py
+*.bak
+make_af1.mjs
+make_shoe.mjs
+README.md
+.gitignore

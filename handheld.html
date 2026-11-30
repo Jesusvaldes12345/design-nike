@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>handheld</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>3D viewer – Concept</title>
+<meta name="robots" content="noindex">
 <style>
   :root { --accent: #FF6D02; --hot: #ff3b14; --hair: rgba(255,255,255,.34); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -99,7 +101,7 @@ async function autoLoad() {
   if (!/^https?:$/.test(location.protocol)) { showDrop(); return; }
   const q = new URLSearchParams(location.search).get('src');
   const base = location.pathname.split('/').pop().replace(/\.html?$/i, '') || 'index';
-  const names = q ? [q] : [base + '.sog', base + '.ply', 'scene.sog', 'splat.sog', 'scene.ply', 'splat.ply', 'model.sog', 'model.ply'];
+  const names = q ? [q] : [base + '.ply', base + '.sog', 'scene.sog', 'splat.sog', 'scene.ply', 'splat.ply', 'model.sog', 'model.ply'];
   for (const name of names) {
     try {
       const res = await fetch(name, { cache: 'no-cache' });

@@ -11,7 +11,7 @@ Two pages served from this folder on one static server (no build step):
 ## Run it
 
 ```bash
-python3 -m http.server 5612 --directory ~/handheld
+python3 serve.py
 ```
 
 The server sends no cache headers, so after editing files do a hard refresh (Cmd+Shift+R) or the browser may keep an old copy.
@@ -87,3 +87,21 @@ The page runs on one number, the chapter position `c`: 0 on the hero, `k` once c
 - Add a layer: tag it in `layerOf()` in `make_af1.mjs`, regenerate `layers/`, add a chapter to `CHAPTERS` and a matching `<article data-chapter="…">`.
 - Reduced motion: copy is always shown, the shoe follows the scroll without easing, and there's no mouse parallax.
 - No WebGL2: the stage shows `public/images/exploded.svg` instead and the copy reads as normal.
+
+## Deploying (Vercel)
+
+Static site, no build step. `vercel.json` carries the settings, so the dashboard can stay on defaults:
+
+| Setting | Value |
+| --- | --- |
+| Framework Preset | Other |
+| Root Directory | `./` (the repo root) |
+| Build Command | none (empty, override on) |
+| Output Directory | `.` (override on). Without it, Vercel would serve only `public/`. |
+| Install Command | none (empty, override on) |
+
+- `/` serves `landing.html`; `cleanUrls` turns `/product.html` into `/product` (old `.html` links redirect).
+- `.vercelignore` keeps source files out of the deploy: `.blend` files, `af1_unlit.ply`, `aj12.ply`, `_review/`, generators, Python scripts, README. They stay in git.
+- Headers: `nosniff`, referrer policy, same-origin framing, and `Permissions-Policy: camera=(self)` so the hand-tracking viewer can use the webcam inside the Inspect iframe (HTTPS on Vercel, so the camera works).
+- `.ply` splats, the layer manifest and images cache for an hour in the browser (stale-while-revalidate a day). HTML/JS/CSS use Vercel's default (always revalidated), so a deploy shows up straight away.
+- `404.html` is the not-found page.
