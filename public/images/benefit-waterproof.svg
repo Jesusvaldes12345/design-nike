@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<rect width="100%" height="100%" fill="#E3E3E3"/>
+<rect x="0.5" y="0.5" width="799" height="599" fill="none" stroke="#8A8A8A" stroke-opacity=".25"/>
+<path d="M0 0L800 600M800 0L0 600" stroke="#8A8A8A" stroke-opacity=".12"/>
+<text x="50%" y="50%" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="2" fill="#8A8A8A">WATERPROOF</text>
+<text x="50%" y="342.85714285714283" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#8A8A8A">benefit-waterproof.svg</text>
+</svg>

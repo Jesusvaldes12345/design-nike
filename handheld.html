@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>handheld</title>
+<style>
+  :root { --accent: #FF6D02; --hot: #ff3b14; --hair: rgba(255,255,255,.34); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
+    font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; -webkit-font-smoothing: antialiased; }
+
+  #cam { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transform: scaleX(-1) scale(1.05); transform-origin: 50% 50%;
+    filter: grayscale(1) blur(9px) contrast(1.08) brightness(.8); }
+  #tint { position: fixed; inset: 0; background: #FF6D02; mix-blend-mode: color; pointer-events: none; }
+  body.raw #cam { filter: none; }
+  body.raw #tint { display: none; }
+
+  /* WebGL canvas sits in its own stacking context so the colour blend never touches the splat */
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; isolation: isolate; touch-action: none; cursor: grab; }
+  #gl.dragging { cursor: grabbing; }
+  #hands { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  body.nohands #hands { display: none; }
+
+  .corner { position: fixed; width: 14px; height: 14px; pointer-events: none; border: 0 solid var(--hair); }
+  .corner.tl { top: 22px; left: 22px; border-top-width: 1px; border-left-width: 1px; }
+  .corner.tr { top: 22px; right: 22px; border-top-width: 1px; border-right-width: 1px; }
+  .corner.bl { bottom: 22px; left: 22px; border-bottom-width: 1px; border-left-width: 1px; }
+  .corner.br { bottom: 22px; right: 22px; border-bottom-width: 1px; border-right-width: 1px; }
+
+  #drop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(420px, calc(100vw - 32px)); padding: 44px 24px; text-align: center;
+    border: 1px dashed rgba(255,255,255,.55); color: rgba(255,255,255,.8);
+    letter-spacing: .08em; text-transform: lowercase; cursor: pointer; user-select: none;
+    transition: border-color .15s, color .15s, background-color .15s; }
+  #drop:hover, body.over #drop { border-color: #fff; color: #fff; background: rgba(0,0,0,.12); }
+  #drop small { display: block; margin-top: 8px; opacity: .55; letter-spacing: .04em; }
+  #drop[hidden] { display: none; }
+  #drop.err small { color: #fff; opacity: .9; }
+  #file { display: none; }
+</style>
+</head>
+<body>
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="tint"></div>
+  <canvas id="gl"></canvas>
+  <canvas id="hands"></canvas>
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <label id="drop" hidden>
+    drop a .sog or .ply
+    <small>or click to choose a file</small>
+    <input id="file" type="file" accept=".sog,.ply">
+  </label>
+
+<script type="module">
+import { createSplatViewer } from './splat-viewer.js';
+
+const $ = (id) => document.getElementById(id);
+const video = $('cam'), glCanvas = $('gl'), handCanvas = $('hands'), drop = $('drop'), fileInput = $('file');
+const hctx = handCanvas.getContext('2d');
+const DEG = 180 / Math.PI;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------------------------------------------------------------- splat viewer (shared module) */
+const viewer = createSplatViewer(glCanvas);
+const view = viewer.view;
+const resetView = () => viewer.resetView();
+const touched = () => viewer.touched();
+window.addEventListener('resize', () => sizeHands());
+
+/* ---------------------------------------------------------------- loading */
+async function loadSplat(buf, filename) {
+  drop.hidden = true;
+  try { await viewer.load(buf, filename); }
+  catch (err) { showDrop(/unsupported/.test(err?.message) ? err.message : 'could not read ' + filename); }
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  loadSplat(await file.arrayBuffer(), file.name);
+}
+
+function showDrop(msg) {
+  drop.hidden = false;
+  drop.classList.toggle('err', !!msg);
+  drop.querySelector('small').textContent = msg || 'or click to choose a file';
+}
+
+fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
+window.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
+window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+window.addEventListener('drop', (e) => {
+  e.preventDefault(); document.body.classList.remove('over');
+  loadFile([...(e.dataTransfer?.files || [])].find((f) => /\.(sog|ply)$/i.test(f.name)) || e.dataTransfer?.files?.[0]);
+});
+
+async function autoLoad() {
+  if (!/^https?:$/.test(location.protocol)) { showDrop(); return; }
+  const q = new URLSearchParams(location.search).get('src');
+  const base = location.pathname.split('/').pop().replace(/\.html?$/i, '') || 'index';
+  const names = q ? [q] : [base + '.sog', base + '.ply', 'scene.sog', 'splat.sog', 'scene.ply', 'splat.ply', 'model.sog', 'model.ply'];
+  for (const name of names) {
+    try {
+      const res = await fetch(name, { cache: 'no-cache' });
+      if (!res.ok) continue;
+      const type = res.headers.get('content-type') || '';
+      if (type.includes('text/html')) continue;          // dev servers that fall back to index.html
+      loadSplat(await res.arrayBuffer(), name.split('/').pop());
+      return;
+    } catch {}
+  }
+  showDrop();
+}
+autoLoad();
+
+/* ---------------------------------------------------------------- trackpad fallback */
+viewer.attachPointerControls();
+
+/* ---------------------------------------------------------------- keys */
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  switch (e.key.toLowerCase()) {
+    case 'f': viewer.cycleOrientPreset(); break;
+    case ' ': e.preventDefault(); viewer.toggleAutoSpin(); break;
+    case 'h': document.body.classList.toggle('nohands'); break;
+    case 'b': document.body.classList.toggle('raw'); break;
+    case 'r': resetView(); touched(); break;
+  }
+});
+
+/* ---------------------------------------------------------------- webcam + hands */
+const HAND_EDGES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+let dpr = 1;
+function sizeHands() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  handCanvas.width = Math.round(innerWidth * dpr);
+  handCanvas.height = Math.round(innerHeight * dpr);
+}
+sizeHands();
+
+// map a normalised (already mirrored) landmark through object-fit: cover + scale(1.05)
+function toScreen(x, y) {
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const W = innerWidth, H = innerHeight;
+  const s = Math.max(W / vw, H / vh);
+  const dw = vw * s * 1.05, dh = vh * s * 1.05;
+  return [(W - dw) / 2 + x * dw, (H - dh) / 2 + y * dh];
+}
+
+const handState = new Map();   // keyed by handedness label → { pinched, fistSince }
+const gesture = { mode: 'none', last: null, d0: 0, a0: 0 };
+let landmarker = null, lastVideoTime = -1, camStream = null, trackerStarted = false;
+
+async function startCamera() {
+  if (camStream) return;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = camStream;
+    await video.play().catch(() => {});
+  } catch (err) { console.warn('camera unavailable', err); return; }
+  if (trackerStarted) return;
+  trackerStarted = true;
+  try {
+    const { FilesetResolver, HandLandmarker } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const fileset = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts = (delegate) => ({
+      baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate },
+      runningMode: 'VIDEO', numHands: 2,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
+    });
+    try { landmarker = await HandLandmarker.createFromOptions(fileset, opts('GPU')); }
+    catch { landmarker = await HandLandmarker.createFromOptions(fileset, opts('CPU')); }
+  } catch (err) { console.warn('hand tracking unavailable', err); }
+  requestAnimationFrame(trackLoop);
+}
+startCamera();
+
+// Embed hook: a page that hosts handheld.html in an iframe (product.html's Inspect mode) turns the
+// webcam off while hidden and back on when shown. Standalone, nothing calls these.
+function stopCamera() {
+  camStream?.getTracks().forEach((t) => t.stop());
+  camStream = null;
+  video.srcObject = null;
+  handState.clear();
+  gesture.mode = 'none'; gesture.last = null;
+  if (!glCanvas.classList.contains('dragging')) viewer.orbiting = false;
+  hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, handCanvas.width, handCanvas.height);
+}
+window.handheld = { viewer, startCamera, stopCamera };
+
+const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function trackLoop() {
+  requestAnimationFrame(trackLoop);
+  if (!landmarker || video.readyState < 2) return;
+  if (video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  let res;
+  try { res = landmarker.detectForVideo(video, performance.now()); } catch { return; }
+
+  const hands = [];
+  const seen = new Set();
+  (res.landmarks || []).forEach((raw, i) => {
+    const lm = raw.map((p) => ({ x: 1 - p.x, y: p.y }));             // mirror to match the flipped video
+    let key = res.handednesses?.[i]?.[0]?.categoryName || ('h' + i);
+    if (seen.has(key)) key += i;
+    seen.add(key);
+    const st = handState.get(key) || { pinched: false, fistSince: 0 };
+    const span = Math.max(1e-4, dist2(lm[0], lm[9]));
+    const ratio = dist2(lm[4], lm[8]) / span;
+    if (st.pinched ? ratio > 0.60 : ratio < 0.40) st.pinched = !st.pinched;
+    const fist = !st.pinched && [8, 12, 16, 20].every((t) => dist2(lm[t], lm[0]) < span * 1.05) && dist2(lm[4], lm[9]) < span * 0.9;
+    st.fistSince = fist ? (st.fistSince || performance.now()) : 0;
+    handState.set(key, st);
+    const pinch = { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+    hands.push({ key, lm, st, pinch });
+  });
+  for (const k of [...handState.keys()]) if (!seen.has(k)) handState.delete(k);
+
+  applyGestures(hands);
+  drawHands(hands);
+}
+
+function applyGestures(hands) {
+  const now = performance.now();
+  const pinched = hands.filter((h) => h.st.pinched);
+
+  if (hands.some((h) => h.st.fistSince && now - h.st.fistSince > 900)) {
+    resetView(); touched();
+    hands.forEach((h) => { h.st.fistSince = now + 1e6; });   // one reset per held fist
+  }
+
+  if (pinched.length >= 2) {
+    const [a, b] = pinched;
+    const ax = a.pinch.x * innerWidth, ay = a.pinch.y * innerHeight, bx = b.pinch.x * innerWidth, by = b.pinch.y * innerHeight;
+    const d = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax);
+    if (gesture.mode === 'two') {
+      view.dist = viewer.clampDist(view.dist * (gesture.d0 / Math.max(1, d)));
+      let da = ang - gesture.a0;
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      view.roll += da * DEG;
+    }
+    gesture.mode = 'two'; gesture.d0 = Math.max(1, d); gesture.a0 = ang;
+    view.vYaw = view.vPitch = 0; viewer.orbiting = true; touched();
+  } else if (pinched.length === 1) {
+    const p = pinched[0].pinch;
+    if (gesture.mode === 'one' && gesture.last) {
+      const k = 1.0;   // normalised screen delta → degrees
+      const dYaw = (p.x - gesture.last.x) * 240 * k;
+      const dPitch = (p.y - gesture.last.y) * 160 * k;
+      view.vYaw = view.vYaw * 0.4 + dYaw * 0.6;
+      view.vPitch = view.vPitch * 0.4 + dPitch * 0.6;
+      view.yaw += dYaw; view.pitch = viewer.clampPitch(view.pitch + dPitch);
+    } else { view.vYaw = view.vPitch = 0; }
+    gesture.mode = 'one'; gesture.last = { x: p.x, y: p.y };
+    viewer.orbiting = true; touched();
+  } else {
+    if (gesture.mode !== 'none') touched();               // release: inertia carries on from vYaw/vPitch
+    gesture.mode = 'none'; gesture.last = null;
+    if (!glCanvas.classList.contains('dragging')) viewer.orbiting = false;
+  }
+}
+
+function drawHands(hands) {
+  const W = handCanvas.width, H = handCanvas.height;
+  hctx.setTransform(1, 0, 0, 1, 0, 0);
+  hctx.clearRect(0, 0, W, H);
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  hctx.lineWidth = 1;
+  const pinchPts = [];
+  for (const h of hands) {
+    const col = h.st.pinched ? '#ff3b14' : 'rgba(255,255,255,.26)';
+    const pts = h.lm.map((p) => toScreen(p.x, p.y));
+    hctx.strokeStyle = col; hctx.fillStyle = col;
+    hctx.beginPath();
+    for (const [a, b] of HAND_EDGES) { hctx.moveTo(pts[a][0], pts[a][1]); hctx.lineTo(pts[b][0], pts[b][1]); }
+    hctx.stroke();
+    for (const [x, y] of pts) { hctx.beginPath(); hctx.arc(x, y, 1.6, 0, Math.PI * 2); hctx.fill(); }
+    if (h.st.pinched) {
+      const [px, py] = toScreen(h.pinch.x, h.pinch.y);
+      pinchPts.push([px, py]);
+      hctx.beginPath(); hctx.arc(px, py, 6.5, 0, Math.PI * 2); hctx.stroke();
+      hctx.beginPath(); hctx.arc(px, py, 1.6, 0, Math.PI * 2); hctx.fill();
+    }
+  }
+  if (pinchPts.length >= 2) {
+    hctx.strokeStyle = '#ff3b14'; hctx.setLineDash([4, 5]);
+    hctx.beginPath(); hctx.moveTo(...pinchPts[0]); hctx.lineTo(...pinchPts[1]); hctx.stroke();
+    hctx.setLineDash([]);
+  }
+}
+</script>
+</body>
+</html>

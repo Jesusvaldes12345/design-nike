@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AF1 Mid GORE-TEX Vibram – Concept</title>
+<meta name="description" content="Concept landing page: the Nike Air Force 1 Mid '07 GORE-TEX Vibram®, taken apart layer by layer as you scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/playcanvas@2.22.0/build/playcanvas.mjs">
+<link rel="stylesheet" href="landing.css">
+<script>
+  // The exploded view needs WebGL2; without it the page shows the static exploded drawing instead.
+  (function () {
+    var ok = false;
+    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    document.documentElement.classList.add(ok ? 'has-webgl2' : 'no-webgl2', 'js');
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ================================================================ local nav (sticky, like apple.com's) -->
+<header class="lnav" id="lnav">
+  <div class="lnav__inner">
+    <a class="lnav__title" href="#top">AF1 Mid GORE-TEX</a>
+    <nav class="lnav__links" aria-label="Page sections">
+      <a href="#laces" data-nav="layers">Layers</a>
+      <a href="#highlights" data-nav="highlights">Highlights</a>
+      <a href="#closer" data-nav="closer">Closer look</a>
+      <a href="#specs" data-nav="specs">Tech specs</a>
+    </nav>
+    <a class="btn btn--sm" href="product.html">Buy</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================================================================ exploded view: one pinned stage, one chapter per layer -->
+  <section class="explode" id="top" aria-label="The shoe, layer by layer">
+    <div class="stage" id="stage">
+      <canvas class="stage__canvas" id="stage-canvas" role="img" aria-label="3D model of the AF1 Mid, separating into its layers as you scroll"></canvas>
+      <img class="stage__fallback" src="public/images/exploded.svg" alt="Exploded drawing of the AF1 Mid's layers">
+      <div class="stage__labels" id="stage-labels" aria-hidden="true"></div>
+      <div class="stage__loader" id="stage-loader" role="status"><span class="stage__bar"><i id="stage-bar"></i></span><span id="stage-pct">Loading the shoe</span></div>
+      <ol class="rail" id="rail" aria-label="Layers"></ol>
+    </div>
+
+    <div class="chapters">
+      <article class="chapter chapter--hero" data-chapter="hero">
+        <div class="chapter__copy">
+          <p class="eyebrow">Nike Air Force 1 Mid '07 GORE-TEX Vibram®</p>
+          <h1 class="display">Best.<br>Winter.<br>Ever.</h1>
+          <div class="hero__foot">
+            <p class="hero__price">$235 <span>CAD</span></p>
+            <a class="btn" href="product.html">Buy</a>
+            <a class="link" href="#laces">Take it apart <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" id="laces" data-chapter="laces" data-side="left">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">01</span> Laces</p>
+          <h2 class="h2">Laced like the original.</h2>
+          <p class="lede">Flat laces criss-cross seven eyelets, finished with a metal tag at the top.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="strap" data-chapter="strap" data-side="right">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">02</span> Strap</p>
+          <h2 class="h2">Locked in at the ankle.</h2>
+          <p class="lede">A hook-and-loop strap wraps the collar and holds the fit, with the laces or without them.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="swoosh" data-chapter="swoosh" data-side="left">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">03</span> Swoosh</p>
+          <h2 class="h2">The Swoosh, on both sides.</h2>
+          <p class="lede">Smooth leather, stitched down on the lateral and medial panels.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="upper" data-chapter="upper" data-side="right">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">04</span> Upper</p>
+          <h2 class="h2">Leather that keeps winter out.</h2>
+          <p class="lede">Full-grain leather that's durable and ages well, over a GORE-TEX membrane: waterproof, windproof and breathable.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="lining" data-chapter="lining" data-side="left">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">05</span> Lining</p>
+          <h2 class="h2">Padded where it counts.</h2>
+          <p class="lede">A textile lining and a padded collar that holds the ankle without rubbing.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="midsole" data-chapter="midsole" data-side="right">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">06</span> Midsole</p>
+          <h2 class="h2">Air underfoot.</h2>
+          <p class="lede">A foam midsole with a Nike Air unit in the heel softens every landing on hard, frozen ground.</p>
+        </div>
+      </article>
+
+      <article class="chapter" id="outsole" data-chapter="outsole" data-side="left">
+        <div class="chapter__copy">
+          <p class="eyebrow"><span class="num">07</span> Outsole</p>
+          <h2 class="h2">Grip for when the sidewalk turns to glass.</h2>
+          <p class="lede">Vibram® rubber bites into wet and icy pavement, so every step stays planted.</p>
+        </div>
+      </article>
+
+      <article class="chapter chapter--overview" data-chapter="overview" data-side="left">
+        <div class="chapter__copy">
+          <p class="eyebrow">Seven layers</p>
+          <h2 class="h2">One icon, taken apart.</h2>
+        </div>
+      </article>
+
+      <article class="chapter chapter--center chapter--end" data-chapter="assemble" data-side="none">
+        <div class="chapter__copy">
+          <h2 class="h2">Nothing about the look changes.</h2>
+          <p class="lede">What changes is where you can wear it.</p>
+          <div class="hero__foot">
+            <a class="btn" href="product.html">Buy</a>
+            <a class="link" href="product.html#inspect">Inspect in 3D <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================ highlights (dark) -->
+  <section class="section section--dark" id="highlights" data-section="highlights">
+    <div class="wrap">
+      <h2 class="h2 reveal">Get the highlights.</h2>
+    </div>
+    <div class="gallery reveal" id="gallery" tabindex="0" aria-label="Highlights">
+      <figure class="tile">
+        <img src="public/images/benefit-waterproof.svg" alt="" loading="lazy" width="800" height="600">
+        <figcaption><strong>Waterproof.</strong> A GORE-TEX membrane seals out rain, sleet and slush while letting sweat escape.</figcaption>
+      </figure>
+      <figure class="tile">
+        <img src="public/images/benefit-grip.svg" alt="" loading="lazy" width="800" height="600">
+        <figcaption><strong>Grip.</strong> Vibram® rubber bites into wet and icy pavement so every step stays planted.</figcaption>
+      </figure>
+      <figure class="tile">
+        <img src="public/images/benefit-cushioning.svg" alt="" loading="lazy" width="800" height="600">
+        <figcaption><strong>Cushioning.</strong> Nike Air in the heel softens every landing on hard, frozen ground.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap gallery__nav">
+      <button class="icon-btn" id="gallery-prev" aria-label="Previous highlight" aria-controls="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" id="gallery-next" aria-label="Next highlight" aria-controls="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ================================================================ closer look -->
+  <section class="section" id="closer" data-section="closer">
+    <div class="wrap closer">
+      <p class="eyebrow reveal">Inspect</p>
+      <h2 class="display display--md reveal">Take a closer look.</h2>
+      <p class="lede reveal">Open the shoe in 3D and turn it with your hands. Your webcam follows the gestures; nothing leaves your browser.</p>
+      <a class="btn reveal" href="product.html#inspect">Inspect in 3D</a>
+    </div>
+  </section>
+
+  <!-- ================================================================ specs -->
+  <section class="section section--line" id="specs" data-section="specs">
+    <div class="wrap">
+      <h2 class="h2 reveal">Tech specs.</h2>
+      <dl class="specs reveal">
+        <div><dt>Upper</dt><dd>Full-grain leather</dd></div>
+        <div><dt>Membrane</dt><dd>GORE-TEX</dd></div>
+        <div><dt>Lining</dt><dd>Textile</dd></div>
+        <div><dt>Midsole</dt><dd>Foam with Nike Air unit</dd></div>
+        <div><dt>Outsole</dt><dd>Vibram® rubber</dd></div>
+        <div><dt>Closure</dt><dd>Laces with hook-and-loop strap</dd></div>
+        <div><dt>Collar</dt><dd>Padded</dd></div>
+        <div><dt>Colour</dt><dd>Black/Smoke Grey/Black</dd></div>
+        <div><dt>Style</dt><dd>IO1875-001</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ================================================================ buy (dark) -->
+  <section class="section section--dark buy" id="buy" data-section="buy">
+    <div class="wrap">
+      <p class="eyebrow reveal">Nike Air Force 1 Mid '07 GORE-TEX Vibram®</p>
+      <h2 class="display display--md reveal">Ready for whatever winter brings.</h2>
+      <div class="hero__foot reveal">
+        <p class="hero__price">$235 <span>CAD</span></p>
+        <a class="btn btn--light" href="product.html">Buy</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Concept demo, not affiliated with Nike.</p>
+    <a class="link" href="product.html">Product page</a>
+  </div>
+</footer>
+
+<script type="module" src="landing.js"></script>
+</body>
+</html>

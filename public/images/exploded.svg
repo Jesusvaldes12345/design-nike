@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="100%" height="100%" fill="#E3E3E3"/>
+<rect x="0.5" y="0.5" width="1599" height="899" fill="none" stroke="#8A8A8A" stroke-opacity=".25"/>
+<path d="M0 0L1600 900M1600 0L0 900" stroke="#8A8A8A" stroke-opacity=".12"/>
+<text x="50%" y="50%" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="41" font-weight="700" letter-spacing="2" fill="#8A8A8A">EXPLODED VIEW</text>
+<text x="50%" y="514.2857142857143" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#8A8A8A">exploded.svg · swap me</text>
+</svg>
