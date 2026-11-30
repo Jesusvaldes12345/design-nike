@@ -100,7 +100,7 @@ Static site, no build step. `vercel.json` carries the settings, so the dashboard
 | Output Directory | `.` (override on). Without it, Vercel would serve only `public/`. |
 | Install Command | none (empty, override on) |
 
-- `/` serves `landing.html`; `cleanUrls` turns `/product.html` into `/product` (old `.html` links redirect).
+- `/` serves the landing page (rewrite to `/landing`); `cleanUrls` turns `/product.html` into `/product` (old `.html` links redirect).
 - `.vercelignore` keeps source files out of the deploy: `.blend` files, `af1_unlit.ply`, `aj12.ply`, `_review/`, generators, Python scripts, README. They stay in git.
 - Headers: `nosniff`, referrer policy, same-origin framing, and `Permissions-Policy: camera=(self)` so the hand-tracking viewer can use the webcam inside the Inspect iframe (HTTPS on Vercel, so the camera works).
 - `.ply` splats, the layer manifest and images cache for an hour in the browser (stale-while-revalidate a day). HTML/JS/CSS use Vercel's default (always revalidated), so a deploy shows up straight away.
