@@ -2,12 +2,12 @@
 //
 //   scroll-scenes.js   one scene per chapter, each reporting 0..1 as it scrolls in
 //   landing.config.js  per chapter: which parts move, how far, and the camera pose
-//   explode-stage.js   PlayCanvas: the parts, damping, pointer parallax, projection for labels
+//   explode-stage.js   three.js: the GLB's part groups, damping, pointer parallax, projection for labels
 //
 // The take-apart runs on one number, `c` ("chapter position"): 0 at the hero, k when chapter k has fully
 // arrived. Layer chapter k pulls its parts out as c goes k-1 → k; the last chapter puts them all back.
 import { createScroller, clamp01, easeInOut } from './scroll-scenes.js';
-import { CHAPTERS, LABELS, MANIFEST_URL } from './landing.config.js';
+import { CHAPTERS, LABELS, MODEL_URL } from './landing.config.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const wide = matchMedia('(min-width: 901px)');
@@ -28,12 +28,12 @@ let c = 0;
 function layout(ch) {
   // where the shoe sits on screen (NDC) so it stays clear of the copy
   if (wide.matches) {
-    if (ch.id === 'hero') return { shiftX: 0.3, shiftY: -0.16 };
+    if (ch.id === 'hero') return { shiftX: 0, shiftY: -0.02 };
     if (ch.id === 'overview') return { shiftX: 0.1, shiftY: 0 };
     if (ch.id === 'assemble') return { shiftX: 0, shiftY: 0.4 };
     return { shiftX: ch.side === 'left' ? 0.3 : ch.side === 'right' ? -0.3 : 0, shiftY: 0 };
   }
-  if (ch.id === 'hero') return { shiftX: 0, shiftY: -0.32 };
+  if (ch.id === 'hero') return { shiftX: 0, shiftY: 0 };
   if (ch.id === 'overview') return { shiftX: -0.3, shiftY: 0.16 };
   if (ch.id === 'assemble') return { shiftX: 0, shiftY: 0.34 };
   return { shiftX: 0, shiftY: 0.24 };
@@ -68,7 +68,7 @@ const railLinks = $$('a', rail);
 /* ---------------------------------------------------------------- overview labels */
 const labelsEl = $('#stage-labels');
 const labels = LAYER_CHAPTERS.map((ch) => {
-  const part = Object.keys(ch.parts)[0] || ch.id;           // the upper has no moving part: label the upper itself
+  const part = ch.label || Object.keys(ch.parts)[0] || ch.id;
   const el = document.createElement('div');
   el.className = 'part-label';
   el.innerHTML = '<i></i><b></b><span></span>';
@@ -132,7 +132,7 @@ async function startStage() {
   try {
     const { createExplodeStage } = await import('./explode-stage.js');
     stage = await createExplodeStage($('#stage-canvas'), {
-      manifestUrl: MANIFEST_URL,
+      url: MODEL_URL,
       reducedMotion: reduced.matches,
       onProgress: (f) => { bar.style.transform = `scaleX(${f})`; pct.textContent = `Loading the shoe ${Math.round(f * 100)}%`; },
     });

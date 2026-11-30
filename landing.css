@@ -2,7 +2,7 @@
  * Two neutrals (paper / ink) that sections flip between, one accent (the rail), square corners,
  * big display type at 500 next to 12–14px labels. */
 :root {
-  --paper: #F0F0F0;
+  --paper: #FFFFFF;
   --ink: #111111;
   --ink-2: #4A4A4A;
   --ink-3: #6B6B6B;
@@ -75,7 +75,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .no-webgl2 .stage__fallback, .stage.is-failed .stage__fallback { display: block; }
 .stage.is-failed .stage__canvas { display: none; }
 
-.stage__loader { position: absolute; left: 50%; bottom: 14vh; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center; font: 500 12px/1 var(--mono); text-transform: uppercase; color: var(--ink-3); transition: opacity .4s; }
+.stage__loader { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 10px; justify-items: center; font: 500 12px/1 var(--mono); text-transform: uppercase; color: var(--ink-3); transition: opacity .4s; }
 .stage__bar { width: 160px; height: 1px; background: var(--line); overflow: hidden; }
 .stage__bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
 .stage.is-ready .stage__loader { opacity: 0; pointer-events: none; }
@@ -117,8 +117,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chapter--end .hero__foot { justify-content: center; }
 .chapter .h2 + .lede { margin-top: 24px; }
 
-.chapter--hero { align-items: flex-start; padding-top: calc(var(--nav-h) + 6vh); }
-.chapter--hero .chapter__copy { max-width: none; }
+.chapter--hero { align-items: stretch; justify-content: center; text-align: center; padding-top: calc(var(--nav-h) + 4vh); padding-bottom: 5vh; }
+/* hero: headline on top, the shoe centred in the gap (the stage draws it), model name and Buy below */
+.chapter--hero .chapter__copy { max-width: none; width: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.chapter--hero .chapter__copy > * { pointer-events: auto; }
+.chapter--hero .display { font-size: clamp(48px, 7.4vw, 120px); }
+.hero__gap { flex: 1; min-height: 40vh; }
+.hero__model { font-size: clamp(24px, 2.8vw, 40px); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; }
+.chapter--hero .hero__foot { justify-content: center; margin-top: 24px; }
 .hero__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
 .hero__price { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
 .hero__price span { font-size: 13px; color: var(--ink-3); }
@@ -133,7 +139,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .chapter:not(.chapter--hero) { align-items: flex-end; justify-content: stretch; padding-bottom: 32px; }
   .chapter:not(.chapter--hero) .chapter__copy { max-width: none; width: 100%; padding: 20px; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .chapter--end .chapter__copy { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .chapter--hero { padding-top: calc(var(--nav-h) + 28px); }
+  .chapter--hero { padding-top: calc(var(--nav-h) + 28px); padding-bottom: 32px; }
+  .chapter--hero .display { font-size: clamp(44px, 12vw, 64px); }
   .h2 { font-size: clamp(34px, 9vw, 56px); }
 }
 

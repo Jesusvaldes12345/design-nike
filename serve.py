@@ -27,6 +27,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         '.js': 'text/javascript',
         '.mjs': 'text/javascript',
         '.ply': 'application/octet-stream',
+        '.glb': 'model/gltf-binary',
         '.sog': 'application/octet-stream',
         '.svg': 'image/svg+xml',
     }
