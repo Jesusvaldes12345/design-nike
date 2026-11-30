@@ -55,15 +55,23 @@
   <div class="gallery" id="gallery">
     <div class="gallery__stage">
       <div class="gallery__track" id="gallery-track" tabindex="0" aria-label="Product photos" role="region">
-        <figure class="slide"><img src="public/images/gallery-01.svg" alt="Air Force 1 Mid GORE-TEX Vibram in black, lateral side view" width="1200" height="1200"></figure>
-        <figure class="slide"><img src="public/images/gallery-02.svg" alt="Medial side view" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-03.svg" alt="Top view showing the laces and hook-and-loop strap" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-04.svg" alt="Back view of the heel" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-05.svg" alt="The pair, side by side" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-06.svg" alt="Vibram outsole tread pattern" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-07.svg" alt="Close-up of the padded collar" width="1200" height="1200" loading="lazy"></figure>
-        <figure class="slide"><img src="public/images/gallery-08.svg" alt="Close-up of the Vibram heel" width="1200" height="1200" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-01.webp" alt="Air Force 1 Mid GORE-TEX Vibram in black, lateral side view" width="1600" height="2000"></figure>
+        <figure class="slide"><img src="public/images/photo-02.webp" alt="Outsole: Vibram rubber tread with a grey centre and black lugs" width="1600" height="2000" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-03.webp" alt="Medial side view" width="1600" height="2000" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-04.webp" alt="Top view of the pair, showing the laces and hook-and-loop straps" width="1600" height="2000" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-05.webp" alt="The pair, front three-quarter view" width="1600" height="2000" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-06.webp" alt="Back view of the pair, showing the heel tabs" width="1600" height="2000" loading="lazy"></figure>
+        <figure class="slide"><img src="public/images/photo-07.webp" alt="Close-up of the strap buckle, tumbled-leather Swoosh and GORE-TEX tag" width="1600" height="2000" loading="lazy"></figure>
       </div>
+      <div class="gallery__nav">
+        <button class="gallery__arrow" type="button" data-dir="-1" aria-controls="gallery-track" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="gallery__arrow" type="button" data-dir="1" aria-controls="gallery-track" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="gallery-status"></p>
       <button class="inspect-pill" data-inspect="" aria-haspopup="dialog" aria-controls="inspect">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
         Inspect shoe
@@ -308,7 +316,7 @@
       <div class="inspect__dots" id="inspect-dots"></div>
       <div class="inspect__tip" id="inspect-tip" role="status" hidden></div>
       <div class="inspect__loading" id="inspect-loading">
-        <img src="public/images/gallery-01.svg" alt="" width="1200" height="1200">
+        <img src="public/images/photo-01.webp" alt="" width="1600" height="2000">
         <p><span id="inspect-pct">0</span>%</p>
       </div>
     </div>

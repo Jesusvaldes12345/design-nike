@@ -26,11 +26,12 @@ slides.forEach((slide, i) => {
 thumbs.addEventListener('keydown', (e) => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   e.preventDefault();
-  const i = clampIndex(current + (e.key === 'ArrowRight' ? 1 : -1));
+  const i = wrapIndex(current + (e.key === 'ArrowRight' ? 1 : -1));
   goTo(i); thumbs.children[i].focus();
 });
 let current = 0;
 const clampIndex = (i) => Math.max(0, Math.min(slides.length - 1, i));
+const wrapIndex = (i) => (i + slides.length) % slides.length;   // carousel: last → first and back
 function goTo(i) {
   track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   setCurrent(i);
@@ -39,15 +40,17 @@ function setCurrent(i) {
   current = i;
   [...thumbs.children].forEach((t, j) => { t.setAttribute('aria-selected', j === i ? 'true' : 'false'); t.tabIndex = j === i ? 0 : -1; });
   [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+  $('#gallery-status').textContent = `Photo ${i + 1} of ${slides.length}`;
 }
+$$('.gallery__arrow').forEach((b) => b.addEventListener('click', () => goTo(wrapIndex(current + +b.dataset.dir))));
 setCurrent(0);
 track.addEventListener('scroll', () => {
   const i = clampIndex(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
   if (i !== current) setCurrent(i);
 }, { passive: true });
 track.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') { e.preventDefault(); goTo(clampIndex(current + 1)); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(clampIndex(current - 1)); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); goTo(wrapIndex(current + 1)); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(wrapIndex(current - 1)); }
 });
 window.addEventListener('resize', () => { track.scrollLeft = current * track.clientWidth; });
 
