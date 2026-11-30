@@ -1,51 +1,63 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# This repo is PUBLIC on GitHub. Nothing secret belongs in it.
+# Keys and tokens go in Vercel → Project → Settings → Environment Variables, never in a file here.
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# ---------------------------------------------------------------- secrets and credentials
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+.secrets
+secrets/
+secrets.*
+credentials*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.npmrc
+.yarnrc
+.netrc
+.htpasswd
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# ---------------------------------------------------------------- deploy and tool state (can hold tokens or project ids)
+.vercel/
+.netlify/
+.claude/settings.local.json
+.claude/*.local.*
 
-# IDEs and editors
+# ---------------------------------------------------------------- local and personal
+*.local
+*.local.*
+.history/
 .idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
 .vscode/*
 !.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/mcp.json
-.history/*
+*.sublime-workspace
+*.launch
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
+# ---------------------------------------------------------------- build output and dependencies (none today; here if one is added)
+/node_modules
+/dist
+/out
+/tmp
 /coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+.cache/
 
-# System files
+# ---------------------------------------------------------------- logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ---------------------------------------------------------------- system files
 .DS_Store
 Thumbs.db
-*.log
-/budgee-screens
-.env
-.env.local
-.env.*.local
-# Vercel
-.vercel
+Desktop.ini
